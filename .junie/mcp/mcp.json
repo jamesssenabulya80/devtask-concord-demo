@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "concord": {
+      "command": "concord-mcp",
+      "env": {
+        "CONCORD_REPO_ROOT": "C:\\Users\\JIMMY\\Desktop\\devtask-concord-demo\\devtask",
+        "CONCORD_AGENT_KIND": "junie"
+      }
+    }
+  }
+}
