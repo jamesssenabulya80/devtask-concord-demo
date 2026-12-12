@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   ListTodo,
@@ -5,85 +6,158 @@ import {
   Settings,
   Plus,
   ChevronLeft,
-} from "lucide-react";
+  ChevronRight,
+  X,
+} from 'lucide-react';
 
-function Sidebar({ activePage, setActivePage }) {
+function Sidebar({
+  activeTaskCount = 0,
+  isCollapsed,
+  onToggleCollapse,
+  isMobileOpen,
+  onCloseMobile,
+  onNewTask,
+}) {
   const navigationItems = [
     {
-      name: "Dashboard",
+      name: 'Dashboard',
+      to: '/',
       icon: LayoutDashboard,
+      end: true,
     },
     {
-      name: "My Tasks",
+      name: 'My Tasks',
+      to: '/tasks',
       icon: ListTodo,
+      badge: activeTaskCount > 0 ? activeTaskCount : null,
     },
     {
-      name: "Projects",
+      name: 'Projects',
+      to: '/projects',
       icon: FolderKanban,
     },
   ];
 
+  const handleNavClick = () => {
+    if (isMobileOpen) {
+      onCloseMobile();
+    }
+  };
+
   return (
-    <aside className="sidebar">
-      {/* Brand section */}
-      <div className="sidebar-brand">
-        <div className="brand-icon">
-          <ListTodo size={22} />
+    <>
+      {isMobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${
+          isMobileOpen ? 'mobile-open' : ''
+        }`}
+        aria-label="Primary sidebar navigation"
+      >
+        {/* Brand section */}
+        <div className="sidebar-brand">
+          <div className="brand-icon" aria-hidden="true">
+            <ListTodo size={20} />
+          </div>
+
+          <div className="brand-text">
+            <h2>DevTask</h2>
+            <span className="brand-tag">Workspace</span>
+          </div>
+
+          <button
+            type="button"
+            className="collapse-button desktop-only"
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          </button>
+
+          <button
+            type="button"
+            className="collapse-button mobile-only"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <h2>DevTask</h2>
-
-        <button className="collapse-button">
-          <ChevronLeft size={18} />
-        </button>
-      </div>
-
-      {/* Create task button */}
-      <button className="create-task-button">
-        <Plus size={18} />
-        <span>New Task</span>
-      </button>
-
-      {/* Navigation */}
-      <nav className="sidebar-navigation">
-        <p className="navigation-label">WORKSPACE</p>
-
-        {navigationItems.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <button
-              key={item.name}
-              className={`nav-item ${activePage === item.name ? "active" : ""}`}
-              onClick={() => setActivePage(item.name)}
-            >
-              <Icon size={19} />
-              <span>{item.name}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Bottom section */}
-      <div className="sidebar-bottom">
+        {/* Create task button */}
         <button
-          className={`nav-item ${activePage === "Settings" ? "active" : ""}`}
-          onClick={() => setActivePage("Settings")}
+          type="button"
+          className="create-task-button"
+          onClick={() => {
+            onNewTask();
+            handleNavClick();
+          }}
+          title="New Task"
         >
-          <Settings size={19} />
-          <span>Settings</span>
+          <Plus size={18} />
+          <span>New Task</span>
         </button>
 
-        <div className="sidebar-profile">
-          <div className="profile-avatar">J</div>
+        {/* Navigation */}
+        <nav className="sidebar-navigation" aria-label="Workspace">
+          <p className="navigation-label">WORKSPACE</p>
 
-          <div className="profile-information">
-            <h4>James</h4>
-            <p>Free Plan</p>
+          {navigationItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.name}
+                to={item.to}
+                end={item.end}
+                onClick={handleNavClick}
+                className={({ isActive }) =>
+                  `nav-item ${isActive ? 'active' : ''}`
+                }
+                title={item.name}
+              >
+                <Icon size={19} className="nav-icon" />
+                <span className="nav-label">{item.name}</span>
+                {item.badge !== undefined && item.badge !== null && (
+                  <span className="nav-badge">{item.badge}</span>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        {/* Bottom section */}
+        <div className="sidebar-bottom">
+          <NavLink
+            to="/settings"
+            onClick={handleNavClick}
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            title="Settings"
+          >
+            <Settings size={19} className="nav-icon" />
+            <span className="nav-label">Settings</span>
+          </NavLink>
+
+          <div className="sidebar-profile">
+            <div className="profile-avatar" aria-hidden="true">
+              J
+            </div>
+
+            <div className="profile-information">
+              <h4>James</h4>
+              <p>Free Plan</p>
+            </div>
           </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }
 
